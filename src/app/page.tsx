@@ -2,15 +2,15 @@
 
 import Header from "@/components/home/Header";
 import Sidebar from "@/components/home/Sidebar";
-import AuthDialog from "@/components/SignInModal";
+import AuthDialog from "@/components/modals/signin-modal";
 import { Button } from "@/components/ui/button";
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from 'ai'
+import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { useSession } from "@/lib/auth";
-import { ErrorState } from "@/lib/type";
+import { useSession } from "@/lib/auth/auth-client";
+import { ErrorState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import {
@@ -25,7 +25,7 @@ import {
 import {
   ImageDragContainer,
   ImageUploadTrigger,
-} from "@/components/home/ImageDrag";
+} from "@/components/home/image-drag-container";
 
 export default function Home() {
   const router = useRouter();
@@ -52,10 +52,13 @@ export default function Home() {
   });
 
   useEffect(() => {
-    const parts = messages[messages.length - 1]?.parts ?? []
-    let val = '';
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.role !== "assistant") return;
+
+    const parts = lastMessage?.parts ?? [];
+    let val = "";
     for (const part of parts) {
-      if (part.type === 'text') {
+      if (part.type === "text") {
         val += part.text;
       }
     }
@@ -64,7 +67,7 @@ export default function Home() {
     if (!textarea || !val) return;
     textarea.value = val;
     handleTextAreaChange(textarea);
-  }, [messages])
+  }, [messages]);
 
   const isLoading = status === "streaming" || status === "submitted";
 
@@ -135,14 +138,14 @@ export default function Home() {
     setError({ type: null, message: "" });
 
     try {
-      const input = textAreaRef.current?.value.trim();
+      const prompt = textAreaRef.current?.value.trim();
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          content: input,
+          prompt: prompt,
         }),
       });
 
@@ -161,7 +164,7 @@ export default function Home() {
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     const isCtrlKey = e.ctrlKey || e.metaKey;
-    if (isCtrlKey && e.key === "Enter") {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleFinalSubmit();
     }
@@ -171,7 +174,7 @@ export default function Home() {
       handleEnhancePrompt();
     }
 
-    if (isCtrlKey && e.key.toLowerCase() === "u") {
+    if (isCtrlKey && e.key.toLowerCase() === "o") {
       e.preventDefault();
       uploadTriggerRef.current?.click();
     }
@@ -208,7 +211,7 @@ export default function Home() {
               className="text-lg text-muted-foreground max-w-md mx-auto"
             >
               Transform ideas into full-stack intelligent apps in a snap and
-              Publish with a click.
+              Publish with a click
             </motion.p>
           </div>
 
@@ -220,10 +223,7 @@ export default function Home() {
                 exit={{ opacity: 0, y: -10 }}
                 className="mb-4 p-4 rounded-xl flex items-center gap-3 bg-destructive/15 border border-destructive/20 backdrop-blur-sm"
               >
-                <AlertCircle
-                  size={20}
-                  className="text-destructive flex-shrink-0"
-                />
+                <AlertCircle size={20} className="text-destructive" />
                 <p className="text-sm text-destructive">{error.message}</p>
                 <Button
                   size="icon"
@@ -292,7 +292,7 @@ export default function Home() {
                       size="icon"
                       variant="ghost"
                       disabled={isLoading}
-                      title="Upload images (⌘U)"
+                      title="Upload images (⌘O)"
                       className="hover:bg-muted/30 focus:ring-2 focus:ring-primary/20 group"
                     >
                       <Upload
@@ -347,9 +347,9 @@ export default function Home() {
                       {navigator.platform.includes("Mac") ? "⌘" : "Ctrl"}
                     </kbd>
                     <kbd className="px-1.5 py-0.5 bg-muted/40 rounded border border-border/20">
-                      ↵
+                      O
                     </kbd>
-                    <span>submit</span>
+                    <span>Upload</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <kbd className="px-1.5 py-0.5 bg-muted/40 rounded border border-border/20">
@@ -358,7 +358,7 @@ export default function Home() {
                     <kbd className="px-1.5 py-0.5 bg-muted/40 rounded border border-border/20">
                       E
                     </kbd>
-                    <span>enhance</span>
+                    <span>Enhance</span>
                   </div>
                 </div>
 

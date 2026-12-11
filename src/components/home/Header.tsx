@@ -1,14 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PanelLeft } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useSession } from "@/lib/auth";
-import { useSidebarStore } from "@/store/toggleSidebar";
+import { useSession } from "@/lib/auth/auth-client";
+import { useSidebarStore } from "@/store/toggle-sidebar";
 import { motion } from "motion/react";
-import ProfileModal from "@/components/ProfileModal";
+import ProfileModal from "@/components/profile-dropdown";
 
 const XIcon = ({ size = 20 }: { size?: number }) => (
   <svg
@@ -68,15 +67,7 @@ export default function Header({ openAuthModal }: HeaderProps) {
         {!isPending && (
           <motion.div initial={{ width: 0 }} animate={{ width: "auto" }}>
             {isAuthenticated ? (
-              <ProfileModal>
-                <Image
-                  src={session?.user.image || "/profile_icon.png"}
-                  width={30}
-                  height={30}
-                  alt="User Profile"
-                  className="rounded-full border transition-all duration-200 cursor-pointer hover:opacity-80"
-                />
-              </ProfileModal>
+              <ProfileModal />
             ) : (
               <Button onClick={openAuthModal}>Login</Button>
             )}
