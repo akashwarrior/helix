@@ -7,7 +7,7 @@ import { useHeaderOption } from "@/store/header-options";
 import type { ChatUIMessage } from "@/lib/types";
 import { useSharedChatContext } from "@/context/chat-context";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
-import Message from "./message";
+import Message from "./Message";
 import { useChat } from "@ai-sdk/react";
 
 interface Props {

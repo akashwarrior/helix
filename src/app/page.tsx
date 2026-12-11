@@ -1,6 +1,6 @@
 "use client";
 
-import Header from "@/components/home/header";
+import Header from "@/components/home/Header";
 import Sidebar from "@/components/home/Sidebar";
 import AuthDialog from "@/components/modals/signin-modal";
 import { Button } from "@/components/ui/button";

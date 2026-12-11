@@ -4,7 +4,7 @@ import type { ReasoningUIPart } from "ai";
 import { TextEffect } from "@/components/ui/text-effect";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
-import { useReasoningContext } from "../message";
+import { useReasoningContext } from "../Message";
 import { StickToBottom } from "use-stick-to-bottom";
 
 export function Reasoning({
